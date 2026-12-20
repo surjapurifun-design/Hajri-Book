@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Ledger book cover -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M30,24h42c3.3,0 6,2.7 6,6v48c0,3.3 -2.7,6 -6,6H30c-2.2,0 -4,-1.8 -4,-4V28c0,-2.2 1.8,-4 4,-4z" />
+    <!-- Spine accent -->
+    <path
+        android:fillColor="#16A34A"
+        android:pathData="M26,28c0,-2.2 1.8,-4 4,-4h7v60h-7c-2.2,0 -4,-1.8 -4,-4V28z" />
+    <!-- Lines representing worker attendance ledger -->
+    <path
+        android:fillColor="#1A3A7A"
+        android:pathData="M44,36h25v4h-25z" />
+    <path
+        android:fillColor="#93C5FD"
+        android:pathData="M44,46h18v3.5h-18z" />
+    <path
+        android:fillColor="#93C5FD"
+        android:pathData="M44,54h25v3.5h-25z" />
+    <path
+        android:fillColor="#93C5FD"
+        android:pathData="M44,62h15v3.5h-15z" />
+    <!-- Checkmark badge -->
+    <path
+        android:fillColor="#16A34A"
+        android:pathData="M67,69m-10,0a10,10 0,1 1,20 0a10,10 0,1 1,-20 0" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M65.2,72.9l-4.1,-4.1 1.7,-1.7 2.4,2.4 5.5,-5.5 1.7,1.7z" />
+</vector>

@@ -1,0 +1,6 @@
+{
+  "name": "Gulab Worker Book",
+  "description": "Native Android (Kotlin + Jetpack Compose) worker attendance, daily hajri, advance, monthly hisab, PDF report, and WhatsApp share project with GitHub Actions APK workflow.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
