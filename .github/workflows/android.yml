@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   build:
-    name: Build Gulab Worker Book APK
+    name: Build Sn Sharma Hajri Book APK
     runs-on: ubuntu-latest
 
     defaults:
@@ -53,14 +53,14 @@ jobs:
       - name: Prepare Debug APK artifact
         run: |
           mkdir -p ../dist-apk
-          cp app/build/outputs/apk/debug/app-debug.apk ../dist-apk/GulabWorkerBook-debug.apk
+          cp app/build/outputs/apk/debug/app-debug.apk ../dist-apk/SnSharmaHajriBook-debug.apk
           ls -lh ../dist-apk/
 
       - name: Upload Debug APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: GulabWorkerBook-debug-apk
-          path: dist-apk/GulabWorkerBook-debug.apk
+          name: SnSharmaHajriBook-debug-apk
+          path: dist-apk/SnSharmaHajriBook-debug.apk
           retention-days: 30
 
       - name: Check Release Signing secrets
@@ -95,8 +95,8 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           gradle assembleRelease --stacktrace
-          cp app/build/outputs/apk/release/app-release.apk ../dist-apk/GulabWorkerBook.apk
-          ls -lh ../dist-apk/GulabWorkerBook.apk
+          cp app/build/outputs/apk/release/app-release.apk ../dist-apk/SnSharmaHajriBook.apk
+          ls -lh ../dist-apk/SnSharmaHajriBook.apk
 
       - name: Remove temporary keystore
         if: always() && steps.signing.outputs.configured == 'true'
@@ -106,29 +106,29 @@ jobs:
         if: steps.signing.outputs.configured == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: GulabWorkerBook-release-apk
-          path: dist-apk/GulabWorkerBook.apk
+          name: SnSharmaHajriBook-release-apk
+          path: dist-apk/SnSharmaHajriBook.apk
           retention-days: 90
 
       - name: Publish GitHub Release (Signed Release APK)
         if: startsWith(github.ref, 'refs/tags/v') && steps.signing.outputs.configured == 'true'
         uses: softprops/action-gh-release@v2
         with:
-          files: dist-apk/GulabWorkerBook.apk
+          files: dist-apk/SnSharmaHajriBook.apk
           generate_release_notes: true
           body: |
-            **Gulab Worker Book** — Signed Release APK (`${{ github.ref_name }}`)
+            **Sn Sharma Hajri Book** — Signed Release APK (`${{ github.ref_name }}`)
 
-            Install karne ke liye `GulabWorkerBook.apk` download karein. Android install karte waqt sirf apne trusted browser ya File Manager ke liye "Install unknown apps" allow karein, aur install ke baad band kar sakte hain.
+            Install karne ke liye `SnSharmaHajriBook.apk` download karein. Android install karte waqt sirf apne trusted browser ya File Manager ke liye "Install unknown apps" allow karein, aur install ke baad band kar sakte hain.
 
       - name: Publish GitHub Release (Debug APK — signing not configured)
         if: startsWith(github.ref, 'refs/tags/v') && steps.signing.outputs.configured != 'true'
         uses: softprops/action-gh-release@v2
         with:
           prerelease: true
-          files: dist-apk/GulabWorkerBook-debug.apk
+          files: dist-apk/SnSharmaHajriBook-debug.apk
           generate_release_notes: true
           body: |
-            **Gulab Worker Book** — Debug APK (`${{ github.ref_name }}`)
+            **Sn Sharma Hajri Book** — Debug APK (`${{ github.ref_name }}`)
 
             ⚠️ Release signing secrets abhi GitHub mein add nahi hain, isliye yeh **debug** APK hai (sirf testing ke liye). Signed production release banane ke liye `ANDROID_README.md` mein diye signing secrets add karein.

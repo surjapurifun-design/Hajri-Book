@@ -14,14 +14,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.PersonAdd
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -38,10 +34,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.gulab.workerbook.data.MAX_WORKERS
@@ -114,9 +112,10 @@ fun WorkersScreen(
         contentPadding = PaddingValues(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        // Add Mazdoor card matching screenshot
         item {
             Surface(
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(14.dp),
                 color = MaterialTheme.colorScheme.surface,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                 tonalElevation = 1.dp
@@ -124,8 +123,8 @@ fun WorkersScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -134,7 +133,7 @@ fun WorkersScreen(
                     ) {
                         Text(
                             text = if (editingWorker != null) "Edit Mazdoor" else "Add Mazdoor (Max $MAX_WORKERS)",
-                            fontSize = 16.sp,
+                            fontSize = 17.sp,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -142,49 +141,85 @@ fun WorkersScreen(
                             text = "$remainingSlots slots available",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.primary
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
 
-                    OutlinedTextField(
-                        value = name,
-                        onValueChange = {
-                            name = it
-                            formError = null
-                        },
-                        label = { Text("Worker Name *") },
-                        placeholder = { Text("e.g. Ramesh Kumar") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(
+                            text = "Worker Name *",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        OutlinedTextField(
+                            value = name,
+                            onValueChange = {
+                                name = it
+                                formError = null
+                            },
+                            placeholder = { Text("e.g. Ramesh Kumar") },
+                            singleLine = true,
+                            shape = RoundedCornerShape(8.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        OutlinedTextField(
-                            value = rate,
-                            onValueChange = {
-                                rate = it.filter { ch -> ch.isDigit() }.take(6)
-                                formError = null
-                            },
-                            label = { Text("Rate / 1 Hajri (₹) *") },
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            modifier = Modifier.weight(1f)
-                        )
-                        OutlinedTextField(
-                            value = phone,
-                            onValueChange = {
-                                phone = it.filter { ch -> ch.isDigit() || ch == '+' }.take(13)
-                                formError = null
-                            },
-                            label = { Text("Phone (Optional)") },
-                            placeholder = { Text("9876543210") },
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-                            modifier = Modifier.weight(1f)
-                        )
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Text(
+                                text = "Rate / 1 Hajri (₹) *",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            OutlinedTextField(
+                                value = rate,
+                                onValueChange = {
+                                    rate = it.filter { ch -> ch.isDigit() }.take(6)
+                                    formError = null
+                                },
+                                singleLine = true,
+                                shape = RoundedCornerShape(8.dp),
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Text(
+                                text = "Phone (Optional)",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            OutlinedTextField(
+                                value = phone,
+                                onValueChange = {
+                                    phone = it.filter { ch -> ch.isDigit() || ch == '+' }.take(13)
+                                    formError = null
+                                },
+                                placeholder = { Text("9876543210") },
+                                singleLine = true,
+                                shape = RoundedCornerShape(8.dp),
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
                     }
 
                     formError?.let { err ->
@@ -192,7 +227,9 @@ fun WorkersScreen(
                             text = err,
                             color = RedDanger,
                             fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold
+                            fontWeight = FontWeight.SemiBold,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth()
                         )
                     }
 
@@ -204,11 +241,12 @@ fun WorkersScreen(
                             AnimatedOutlinedActionButton(
                                 onClick = onCancelEdit,
                                 modifier = Modifier.weight(0.42f),
-                                contentColor = MaterialTheme.colorScheme.onSurface
+                                contentColor = MaterialTheme.colorScheme.onSurface,
+                                contentPadding = PaddingValues(vertical = 13.dp, horizontal = 8.dp)
                             ) {
                                 Icon(Icons.Rounded.Close, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(4.dp))
-                                Text("Cancel", fontWeight = FontWeight.SemiBold)
+                                Text("Cancel", fontWeight = FontWeight.Bold)
                             }
                         }
 
@@ -228,12 +266,12 @@ fun WorkersScreen(
                             modifier = Modifier.weight(1f),
                             containerColor = MaterialTheme.colorScheme.primary,
                             contentColor = MaterialTheme.colorScheme.onPrimary,
-                            borderColor = MaterialTheme.colorScheme.primary
+                            borderColor = MaterialTheme.colorScheme.primary,
+                            contentPadding = PaddingValues(vertical = 13.dp)
                         ) {
-                            Icon(Icons.Rounded.PersonAdd, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(6.dp))
                             Text(
                                 text = if (editingWorker != null) "Save Changes" else "+ Add Mazdoor",
+                                fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -242,9 +280,10 @@ fun WorkersScreen(
             }
         }
 
+        // Worker & Rate List card matching screenshot
         item {
             Surface(
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(14.dp),
                 color = MaterialTheme.colorScheme.surface,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                 tonalElevation = 1.dp
@@ -252,16 +291,16 @@ fun WorkersScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(14.dp)
+                        .padding(16.dp)
                 ) {
                     Text(
-                        text = "Worker & Rate List (${workers.size}/$MAX_WORKERS)",
+                        text = "Worker & Rate List",
                         fontWeight = FontWeight.Bold,
-                        fontSize = 16.sp,
+                        fontSize = 17.sp,
                         textAlign = TextAlign.Center,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(bottom = 10.dp),
+                            .padding(bottom = 12.dp),
                         color = MaterialTheme.colorScheme.onSurface
                     )
 
@@ -283,36 +322,50 @@ fun WorkersScreen(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(vertical = 10.dp),
+                                    .padding(vertical = 12.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Column(modifier = Modifier.weight(1f)) {
+                                Column(
+                                    modifier = Modifier.weight(1f),
+                                    horizontalAlignment = Alignment.CenterHorizontally
+                                ) {
                                     Text(
                                         text = "${idx + 1}. ${worker.name}",
-                                        fontSize = 15.sp,
+                                        fontSize = 16.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.onSurface
                                     )
                                     Text(
-                                        text = buildString {
-                                            append("Rate: ₹${worker.rate}/hajri")
-                                            if (worker.phone.isNotBlank()) append(" • ${worker.phone}")
+                                        text = buildAnnotatedString {
+                                            append("Rate: ")
+                                            withStyle(
+                                                SpanStyle(
+                                                    color = MaterialTheme.colorScheme.primary,
+                                                    fontWeight = FontWeight.Bold
+                                                )
+                                            ) {
+                                                append("₹${worker.rate} / Hajri")
+                                            }
+                                            append(" • ")
+                                            append(worker.phone.ifBlank { "No phone" })
                                         },
                                         fontSize = 12.sp,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        textAlign = TextAlign.Center
                                     )
                                 }
 
-                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Spacer(Modifier.width(8.dp))
+
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     AnimatedOutlinedActionButton(
                                         onClick = { onEditWorker(worker) },
-                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                                         contentColor = MaterialTheme.colorScheme.onSurface
                                     ) {
-                                        Icon(Icons.Rounded.Edit, contentDescription = "Edit ${worker.name}", modifier = Modifier.size(14.dp))
-                                        Spacer(Modifier.width(4.dp))
-                                        Text("Edit", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                        Text("Edit", fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                                     }
 
                                     AnimatedOutlinedActionButton(
@@ -320,11 +373,9 @@ fun WorkersScreen(
                                         containerColor = RedSoftBg,
                                         contentColor = RedDanger,
                                         borderColor = RedSoftBorder,
-                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
+                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
                                     ) {
-                                        Icon(Icons.Rounded.Delete, contentDescription = "Delete ${worker.name}", modifier = Modifier.size(14.dp))
-                                        Spacer(Modifier.width(4.dp))
-                                        Text("Del", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                        Text("Delete", fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                                     }
                                 }
                             }
@@ -334,6 +385,6 @@ fun WorkersScreen(
             }
         }
 
-        item { Spacer(Modifier.height(12.dp)) }
+        item { Spacer(Modifier.height(10.dp)) }
     }
 }

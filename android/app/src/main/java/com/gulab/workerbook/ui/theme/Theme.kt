@@ -1,6 +1,5 @@
 package com.gulab.workerbook.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -26,7 +25,29 @@ val RedSoftBg = Color(0xFFFEE2E2)
 val RedSoftBorder = Color(0xFFFECACA)
 val AmberHighlight = Color(0xFFB45309)
 
-private val LightColors = lightColorScheme(
+enum class AppThemeStyle(
+    val id: String,
+    val displayName: String,
+    val subtitle: String,
+    val headerColor: Color,
+    val swatchBottom: Color,
+    val isDark: Boolean
+) {
+    NAVY("navy", "Classic Navy", "Original", Color(0xFF1A3A7A), Color(0xFFEFF6FF), false),
+    FOREST("forest", "Forest Green", "Calm Sage", Color(0xFF2E6B46), Color(0xFFCFE2CF), false),
+    SUNSET("sunset", "Golden Sunset", "Warm Coral", Color(0xFFBE185D), Color(0xFFFDE68A), false),
+    SKY("sky", "Sky Breeze", "Fresh Blue", Color(0xFF0369A1), Color(0xFFBAE6FD), false),
+    VIOLET("violet", "Royal Violet", "Pastel Pop", Color(0xFF6D28D9), Color(0xFFF5D0FE), false),
+    DARK("dark", "Night Sky", "Dark Mode", Color(0xFF0B1938), Color(0xFF1D4ED8), true);
+
+    companion object {
+        fun fromId(id: String?): AppThemeStyle {
+            return values().firstOrNull { it.id == id } ?: NAVY
+        }
+    }
+}
+
+private val NavyColors = lightColorScheme(
     primary = NavyPrimary,
     onPrimary = Color.White,
     primaryContainer = BlueLightBg,
@@ -41,38 +62,126 @@ private val LightColors = lightColorScheme(
     onBackground = TextPrimary,
     surface = CardWhite,
     onSurface = TextPrimary,
-    surfaceVariant = Color(0xFFF9FAFB),
+    surfaceVariant = Color(0xFFF8FAFC),
     onSurfaceVariant = TextMuted,
     outline = BorderGray
 )
 
-private val DarkColors = darkColorScheme(
-    primary = Color(0xFF8AB4F8),
+private val ForestColors = lightColorScheme(
+    primary = Color(0xFF2E6B46),
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFFEAF4EC),
+    onPrimaryContainer = Color(0xFF1B432B),
+    secondary = GreenSuccess,
+    onSecondary = Color.White,
+    error = RedDanger,
+    onError = Color.White,
+    errorContainer = RedSoftBg,
+    onErrorContainer = RedDanger,
+    background = Color(0xFFF3F7F2),
+    onBackground = Color(0xFF1F2D23),
+    surface = CardWhite,
+    onSurface = Color(0xFF1F2D23),
+    surfaceVariant = Color(0xFFF0F5EF),
+    onSurfaceVariant = Color(0xFF5C7262),
+    outline = Color(0xFFD6E4D6)
+)
+
+private val SunsetColors = lightColorScheme(
+    primary = Color(0xFFDB2777),
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFFFDF2F8),
+    onPrimaryContainer = Color(0xFF831843),
+    secondary = Color(0xFFD97706),
+    onSecondary = Color.White,
+    error = RedDanger,
+    onError = Color.White,
+    errorContainer = RedSoftBg,
+    onErrorContainer = RedDanger,
+    background = Color(0xFFFFF7ED),
+    onBackground = Color(0xFF3B1628),
+    surface = CardWhite,
+    onSurface = Color(0xFF3B1628),
+    surfaceVariant = Color(0xFFFFF1F2),
+    onSurfaceVariant = Color(0xFF86536B),
+    outline = Color(0xFFFBD5E3)
+)
+
+private val SkyColors = lightColorScheme(
+    primary = Color(0xFF0284C7),
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFFE0F2FE),
+    onPrimaryContainer = Color(0xFF0C4A6E),
+    secondary = GreenSuccess,
+    onSecondary = Color.White,
+    error = RedDanger,
+    onError = Color.White,
+    errorContainer = RedSoftBg,
+    onErrorContainer = RedDanger,
+    background = Color(0xFFF0F9FF),
+    onBackground = Color(0xFF0C2F4A),
+    surface = CardWhite,
+    onSurface = Color(0xFF0C2F4A),
+    surfaceVariant = Color(0xFFECF6FD),
+    onSurfaceVariant = Color(0xFF52738C),
+    outline = Color(0xFFCCE7F7)
+)
+
+private val VioletColors = lightColorScheme(
+    primary = Color(0xFF7C3AED),
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFFF3E8FF),
+    onPrimaryContainer = Color(0xFF4C1D95),
+    secondary = Color(0xFF9333EA),
+    onSecondary = Color.White,
+    error = RedDanger,
+    onError = Color.White,
+    errorContainer = RedSoftBg,
+    onErrorContainer = RedDanger,
+    background = Color(0xFFF7F4FF),
+    onBackground = Color(0xFF2A1847),
+    surface = CardWhite,
+    onSurface = Color(0xFF2A1847),
+    surfaceVariant = Color(0xFFF5F0FF),
+    onSurfaceVariant = Color(0xFF6E5A8C),
+    outline = Color(0xFFE2D7FA)
+)
+
+private val NightColors = darkColorScheme(
+    primary = Color(0xFF60A5FA),
     onPrimary = Color(0xFF0A1F44),
-    primaryContainer = Color(0xFF1E3A5F),
-    onPrimaryContainer = Color(0xFFDCEBFF),
+    primaryContainer = Color(0xFF172C54),
+    onPrimaryContainer = Color(0xFFDBEAFE),
     secondary = Color(0xFF4ADE80),
     onSecondary = Color(0xFF052E16),
     error = Color(0xFFF87171),
     onError = Color(0xFF450A0A),
     errorContainer = Color(0xFF5C1D1D),
     onErrorContainer = Color(0xFFFEE2E2),
-    background = Color(0xFF0F172A),
+    background = Color(0xFF0A1226),
     onBackground = Color(0xFFF1F5F9),
-    surface = Color(0xFF1E293B),
+    surface = Color(0xFF13203D),
     onSurface = Color(0xFFF1F5F9),
-    surfaceVariant = Color(0xFF273449),
-    onSurfaceVariant = Color(0xFFCBD5E1),
-    outline = Color(0xFF334155)
+    surfaceVariant = Color(0xFF1A294D),
+    onSurfaceVariant = Color(0xFF94A3B8),
+    outline = Color(0xFF24355A)
 )
 
 @Composable
 fun GulabWorkerBookTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    themeStyle: AppThemeStyle = AppThemeStyle.NAVY,
     content: @Composable () -> Unit
 ) {
+    val scheme = when (themeStyle) {
+        AppThemeStyle.NAVY -> NavyColors
+        AppThemeStyle.FOREST -> ForestColors
+        AppThemeStyle.SUNSET -> SunsetColors
+        AppThemeStyle.SKY -> SkyColors
+        AppThemeStyle.VIOLET -> VioletColors
+        AppThemeStyle.DARK -> NightColors
+    }
     MaterialTheme(
-        colorScheme = if (darkTheme) DarkColors else LightColors,
+        colorScheme = scheme,
         content = content
     )
 }

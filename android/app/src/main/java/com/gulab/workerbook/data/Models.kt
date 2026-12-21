@@ -2,7 +2,7 @@ package com.gulab.workerbook.data
 
 import com.google.gson.annotations.SerializedName
 
-const val MAX_WORKERS = 20
+const val MAX_WORKERS = 500
 const val MONTH_FILTER_ALL = "all"
 
 data class Worker(
@@ -24,12 +24,7 @@ data class WorkerBookData(
 ) {
     companion object {
         fun initialSeed(): WorkerBookData = WorkerBookData(
-            workers = listOf(
-                Worker(id = 1, name = "Sns", rate = 270, phone = "9664778848"),
-                Worker(id = 2, name = "Jay", rate = 230, phone = ""),
-                Worker(id = 3, name = "Shiva", rate = 210, phone = "9775351330"),
-                Worker(id = 4, name = "Amar", rate = 250, phone = "")
-            ),
+            workers = emptyList(),
             records = emptyMap()
         )
     }

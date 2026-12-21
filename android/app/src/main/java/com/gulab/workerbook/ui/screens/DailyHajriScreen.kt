@@ -23,17 +23,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CalendarMonth
-import androidx.compose.material.icons.rounded.ChevronLeft
-import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -45,8 +41,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -107,6 +104,7 @@ fun DailyHajriScreen(
         contentPadding = PaddingValues(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        // Date navigator matching screenshot: [◀ Prev] [20/12/2026 📅] [Next ▶]
         item {
             Surface(
                 shape = RoundedCornerShape(12.dp),
@@ -117,17 +115,16 @@ fun DailyHajriScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(10.dp),
+                        .padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     AnimatedOutlinedActionButton(
                         onClick = { onShiftDate(-1) },
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 9.dp),
                         contentColor = MaterialTheme.colorScheme.onSurface
                     ) {
-                        Icon(Icons.Rounded.ChevronLeft, contentDescription = "Previous day", modifier = Modifier.size(18.dp))
-                        Text("Prev", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        Text("◀ Prev", fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                     }
 
                     Surface(
@@ -136,66 +133,73 @@ fun DailyHajriScreen(
                             .clip(RoundedCornerShape(8.dp))
                             .clickable(onClick = openDatePicker),
                         shape = RoundedCornerShape(8.dp),
-                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        color = MaterialTheme.colorScheme.surface,
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 9.dp),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center
+                            horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Icon(
-                                Icons.Rounded.CalendarMonth,
-                                contentDescription = "Select date",
-                                modifier = Modifier.size(16.dp),
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                            Spacer(Modifier.width(6.dp))
                             Text(
                                 text = DateUtils.formatDisplayDate(selectedDate),
-                                fontSize = 13.sp,
+                                fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
+                            )
+                            Icon(
+                                Icons.Rounded.CalendarMonth,
+                                contentDescription = "Select date",
+                                modifier = Modifier.size(18.dp),
+                                tint = MaterialTheme.colorScheme.onSurface
                             )
                         }
                     }
 
                     AnimatedOutlinedActionButton(
                         onClick = { onShiftDate(1) },
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 9.dp),
                         contentColor = MaterialTheme.colorScheme.onSurface
                     ) {
-                        Text("Next", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                        Icon(Icons.Rounded.ChevronRight, contentDescription = "Next day", modifier = Modifier.size(18.dp))
+                        Text("Next ▶", fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                     }
                 }
             }
         }
 
+        // 3 summary boxes matching screenshot (equal height)
         item {
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(IntrinsicSize.Min),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 SummaryStatCard(
                     label = "Today Hajri",
                     value = WorkerBookCalculations.formatHajri(daySummary.totalHajri),
-                    valueColor = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.weight(1f)
+                    valueColor = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
                 )
                 SummaryStatCard(
                     label = "Today Wages",
                     value = "₹${daySummary.totalWages}",
                     valueColor = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
                 )
                 SummaryStatCard(
-                    label = "Today Advance",
+                    label = "Today\nAdvance",
                     value = "₹${daySummary.totalAdvance}",
                     valueColor = RedDanger,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
                 )
             }
         }
@@ -262,7 +266,7 @@ fun DailyHajriScreen(
             }
         }
 
-        item { Spacer(Modifier.height(12.dp)) }
+        item { Spacer(Modifier.height(10.dp)) }
     }
 }
 
@@ -286,7 +290,7 @@ private fun WorkerDailyCard(
     )
 
     var hajriText by remember(selectedDate, worker.id) {
-        mutableStateOf(WorkerBookCalculations.formatHajri(record.hajri))
+        mutableStateOf(WorkerBookCalculations.formatHajriCompact(record.hajri))
     }
     var advText by remember(selectedDate, worker.id) {
         mutableStateOf(if (record.advance == 0) "" else record.advance.toString())
@@ -298,7 +302,7 @@ private fun WorkerDailyCard(
     LaunchedEffect(record.hajri) {
         val currentParsed = hajriText.toDoubleOrNull()
         if (currentParsed == null || WorkerBookCalculations.sanitizeHajri(currentParsed) != record.hajri) {
-            hajriText = WorkerBookCalculations.formatHajri(record.hajri)
+            hajriText = WorkerBookCalculations.formatHajriCompact(record.hajri)
         }
     }
 
@@ -316,7 +320,7 @@ private fun WorkerDailyCard(
     }
 
     Surface(
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(14.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         tonalElevation = 1.dp
@@ -339,10 +343,11 @@ private fun WorkerDailyCard(
                     .padding(12.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
+                // Header: badge, worker name + rate, right today earn
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.Top
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     Row(
                         modifier = Modifier.weight(1f),
@@ -363,14 +368,20 @@ private fun WorkerDailyCard(
                                 fontSize = 13.sp
                             )
                         }
-                        Column(modifier = Modifier.weight(1f)) {
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(horizontal = 6.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
                             Text(
                                 text = worker.name,
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                                overflow = TextOverflow.Ellipsis,
+                                textAlign = TextAlign.Center
                             )
                             Text(
                                 text = buildString {
@@ -380,23 +391,24 @@ private fun WorkerDailyCard(
                                 fontSize = 12.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                                overflow = TextOverflow.Ellipsis,
+                                textAlign = TextAlign.Center
                             )
                         }
                     }
 
                     Text(
                         text = "आज: ₹$earnToday",
-                        fontSize = 14.sp,
+                        fontSize = 15.sp,
                         fontWeight = FontWeight.ExtraBold,
                         color = MaterialTheme.colorScheme.primary
                     )
                 }
 
-                // Month summary strip
+                // Month summary strip matching screenshot
                 Surface(
                     shape = RoundedCornerShape(8.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)
+                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f)
                 ) {
                     Row(
                         modifier = Modifier
@@ -405,15 +417,15 @@ private fun WorkerDailyCard(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            text = "माह हाजिरी: ${WorkerBookCalculations.formatHajri(monthSummary.totalHajri)}",
+                            text = "इस महीने हाजिरी: ${WorkerBookCalculations.formatHajriCompact(monthSummary.totalHajri)}",
                             fontSize = 11.sp,
-                            fontWeight = FontWeight.SemiBold,
+                            fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                         Text(
                             text = "कमाई: ₹${monthSummary.totalEarned}",
                             fontSize = 11.sp,
-                            fontWeight = FontWeight.SemiBold,
+                            fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                         Text(
@@ -425,129 +437,222 @@ private fun WorkerDailyCard(
                     }
                 }
 
-                // Controls row
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalAlignment = Alignment.Top
+                // Subtle rounded control container matching screenshot
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
                 ) {
-                    Column(modifier = Modifier.weight(1.45f)) {
-                        Text(
-                            text = "आज की हाजिरी (Hajri)",
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(bottom = 6.dp)
-                        )
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
                         Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalAlignment = Alignment.Top
                         ) {
-                            AnimatedOutlinedActionButton(
-                                onClick = {
-                                    hajriText = "0.0"
-                                    onSetHajri(0.0)
-                                },
-                                containerColor = if (isPresent) RedSoftBg else RedDanger,
-                                contentColor = if (isPresent) RedDanger else Color.White,
-                                borderColor = RedSoftBorder,
-                                contentPadding = PaddingValues(horizontal = 7.dp, vertical = 8.dp)
-                            ) {
-                                Text("Abs", fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                            }
-
-                            AnimatedOutlinedActionButton(
-                                onClick = { onStepHajri(-0.5) },
-                                contentPadding = PaddingValues(0.dp),
-                                modifier = Modifier.size(34.dp),
-                                contentColor = MaterialTheme.colorScheme.onSurface
-                            ) {
-                                Icon(Icons.Rounded.Remove, contentDescription = "Decrease hajri", modifier = Modifier.size(16.dp))
-                            }
-
-                            OutlinedTextField(
-                                value = hajriText,
-                                onValueChange = { raw ->
-                                    if (raw.isEmpty() || raw.matches(Regex("^\\d{0,2}(\\.\\d{0,1})?$"))) {
-                                        hajriText = raw
-                                        raw.toDoubleOrNull()?.let { parsed ->
-                                            onSetHajri(parsed)
-                                        } ?: if (raw.isEmpty()) {
-                                            onSetHajri(0.0)
-                                        } else Unit
-                                    }
-                                },
-                                singleLine = true,
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                                textStyle = MaterialTheme.typography.bodyMedium.copy(
+                            // Hajri control
+                            Column(modifier = Modifier.weight(1.48f)) {
+                                Text(
+                                    text = "आज की हाजिरी (Hajri)",
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface,
                                     textAlign = TextAlign.Center,
-                                    fontWeight = FontWeight.Bold
-                                ),
-                                modifier = Modifier.weight(1f)
-                            )
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(bottom = 6.dp)
+                                )
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    AnimatedOutlinedActionButton(
+                                        onClick = {
+                                            hajriText = "0"
+                                            onSetHajri(0.0)
+                                        },
+                                        containerColor = RedSoftBg,
+                                        contentColor = RedDanger,
+                                        borderColor = RedSoftBorder,
+                                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 7.dp)
+                                    ) {
+                                        Text("Absent", fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                                    }
 
-                            AnimatedOutlinedActionButton(
-                                onClick = { onStepHajri(0.5) },
-                                contentPadding = PaddingValues(0.dp),
-                                modifier = Modifier.size(34.dp),
-                                contentColor = MaterialTheme.colorScheme.onSurface
-                            ) {
-                                Icon(Icons.Rounded.Add, contentDescription = "Increase hajri", modifier = Modifier.size(16.dp))
+                                    CompactInputFrame(
+                                        modifier = Modifier.weight(1f)
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(width = 28.dp, height = 34.dp)
+                                                    .clickable { onStepHajri(-0.5) },
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Text("-", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                                            }
+
+                                            BasicTextField(
+                                                value = hajriText,
+                                                onValueChange = { raw ->
+                                                    if (raw.isEmpty() || raw.matches(Regex("^\\d{0,2}(\\.\\d{0,1})?$"))) {
+                                                        hajriText = raw
+                                                        raw.toDoubleOrNull()?.let { parsed ->
+                                                            onSetHajri(parsed)
+                                                        } ?: if (raw.isEmpty()) {
+                                                            onSetHajri(0.0)
+                                                        } else Unit
+                                                    }
+                                                },
+                                                singleLine = true,
+                                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                                                textStyle = TextStyle(
+                                                    color = MaterialTheme.colorScheme.onSurface,
+                                                    fontSize = 15.sp,
+                                                    fontWeight = FontWeight.Bold,
+                                                    textAlign = TextAlign.Center
+                                                ),
+                                                modifier = Modifier
+                                                    .weight(1f)
+                                                    .padding(horizontal = 2.dp)
+                                            )
+
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(width = 28.dp, height = 34.dp)
+                                                    .clickable { onStepHajri(0.5) },
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Text("+", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            // Advance control
+                            Column(modifier = Modifier.weight(0.92f)) {
+                                Text(
+                                    text = "आज का एडवांस (₹)",
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(bottom = 6.dp)
+                                )
+                                CompactInputFrame(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(34.dp)
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .padding(horizontal = 8.dp),
+                                        contentAlignment = Alignment.CenterStart
+                                    ) {
+                                        if (advText.isEmpty()) {
+                                            Text(
+                                                text = "₹ 0",
+                                                fontSize = 14.sp,
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                        BasicTextField(
+                                            value = advText,
+                                            onValueChange = { raw ->
+                                                val digits = raw.filter { it.isDigit() }.take(7)
+                                                advText = digits
+                                                onSetAdvance(digits.toIntOrNull() ?: 0)
+                                            },
+                                            singleLine = true,
+                                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                                            textStyle = TextStyle(
+                                                color = MaterialTheme.colorScheme.onSurface,
+                                                fontSize = 14.sp,
+                                                fontWeight = FontWeight.SemiBold
+                                            ),
+                                            modifier = Modifier.fillMaxWidth()
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
+                }
 
-                    Column(modifier = Modifier.weight(0.95f)) {
-                        Text(
-                            text = "आज का एडवांस (₹)",
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            textAlign = TextAlign.Center,
+                // Note field placed OUTSIDE gray controls box matching screenshot
+                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text(
+                        text = "काम का विवरण / Note",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    CompactInputFrame(
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(bottom = 6.dp)
-                        )
-                        OutlinedTextField(
-                            value = advText,
-                            onValueChange = { raw ->
-                                val digits = raw.filter { it.isDigit() }.take(7)
-                                advText = digits
-                                onSetAdvance(digits.toIntOrNull() ?: 0)
-                            },
-                            singleLine = true,
-                            placeholder = { Text("₹ 0", fontSize = 13.sp) },
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            modifier = Modifier.fillMaxWidth()
-                        )
+                                .padding(horizontal = 10.dp, vertical = 10.dp),
+                            contentAlignment = Alignment.CenterStart
+                        ) {
+                            if (noteText.isEmpty()) {
+                                Text(
+                                    text = "e.g. दीवाल चिनाई, ढलाई, प्लास्टर",
+                                    fontSize = 13.sp,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            BasicTextField(
+                                value = noteText,
+                                onValueChange = {
+                                    noteText = it
+                                    onSetNote(it)
+                                },
+                                singleLine = true,
+                                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                                textStyle = TextStyle(
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    fontSize = 13.sp
+                                ),
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
                     }
                 }
 
-                OutlinedTextField(
-                    value = noteText,
-                    onValueChange = {
-                        noteText = it
-                        onSetNote(it)
-                    },
-                    singleLine = true,
-                    placeholder = { Text("काम का विवरण / Note", fontSize = 13.sp) },
-                    modifier = Modifier.fillMaxWidth()
-                )
-
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline)
 
+                // Footer matching screenshot
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = if (isPresent) "Status: ${WorkerBookCalculations.formatHajri(record.hajri)} Hajri" else "Status: Absent",
+                        text = if (isPresent) {
+                            "Status: ${WorkerBookCalculations.formatHajriCompact(record.hajri)} Hajri"
+                        } else {
+                            "Status: Absent"
+                        },
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = if (isPresent) GreenSuccess else MaterialTheme.colorScheme.onSurfaceVariant
+                        color = if (isPresent) MaterialTheme.colorScheme.onSurfaceVariant else RedDanger
                     )
                     Text(
                         text = "आज एडवांस: ₹${record.advance}",
@@ -558,5 +663,20 @@ private fun WorkerDailyCard(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun CompactInputFrame(
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
+) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(7.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+    ) {
+        content()
     }
 }

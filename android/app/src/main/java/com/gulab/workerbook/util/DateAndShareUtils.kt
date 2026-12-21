@@ -69,7 +69,7 @@ object DateUtils {
         return try {
             val parser = SimpleDateFormat(ISO_PATTERN, Locale.US).apply { isLenient = false }
             val date = parser.parse(isoDate) ?: return isoDate
-            val formatter = SimpleDateFormat("dd MMM yyyy (EEE)", Locale.ENGLISH)
+            val formatter = SimpleDateFormat("dd/MM/yyyy", Locale.US)
             formatter.format(date)
         } catch (_: Exception) {
             isoDate
@@ -112,7 +112,7 @@ object ShareUtils {
                 type = "application/pdf"
                 putExtra(Intent.EXTRA_STREAM, uri)
                 putExtra(Intent.EXTRA_SUBJECT, title)
-                putExtra(Intent.EXTRA_TEXT, "$title - Gulab Worker Book")
+                putExtra(Intent.EXTRA_TEXT, "$title - Sn Sharma Hajri Book")
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
             val chooser = Intent.createChooser(intent, "PDF Share karein").apply {

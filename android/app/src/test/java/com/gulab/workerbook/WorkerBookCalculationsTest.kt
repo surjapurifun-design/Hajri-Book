@@ -77,8 +77,15 @@ class WorkerBookCalculationsTest {
     @Test
     fun buildWhatsAppText_containsWorkerAndTotals() {
         val text = WorkerBookCalculations.buildWhatsAppText(sampleData, "2026-12", "December 2026")
-        assertTrue(text.contains("Gulab Worker Book"))
+        assertTrue(text.contains("Sn Sharma Hajri Book"))
         assertTrue(text.contains("Sns"))
         assertTrue(text.contains("Net Baki"))
+    }
+
+    @Test
+    fun formatHajriCompact_stripsTrailingZeroForWholeNumbers() {
+        assertEquals("4", WorkerBookCalculations.formatHajriCompact(4.0))
+        assertEquals("0", WorkerBookCalculations.formatHajriCompact(0.0))
+        assertEquals("1.5", WorkerBookCalculations.formatHajriCompact(1.5))
     }
 }

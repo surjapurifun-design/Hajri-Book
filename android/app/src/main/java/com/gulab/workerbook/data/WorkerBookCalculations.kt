@@ -14,6 +14,15 @@ object WorkerBookCalculations {
         return String.format(Locale.US, "%.1f", roundOneDecimal(value))
     }
 
+    fun formatHajriCompact(value: Double): String {
+        val rounded = roundOneDecimal(value)
+        return if (rounded % 1.0 == 0.0) {
+            rounded.toInt().toString()
+        } else {
+            String.format(Locale.US, "%.1f", rounded)
+        }
+    }
+
     fun sanitizeHajri(value: Double): Double {
         if (value.isNaN() || value.isInfinite()) return 0.0
         return roundOneDecimal(max(0.0, value))
@@ -175,7 +184,7 @@ object WorkerBookCalculations {
     ): String {
         val summary = calculateHisabSummary(data, monthFilter)
         val sb = StringBuilder()
-        sb.appendLine("*Gulab Worker Book - Hisab*")
+        sb.appendLine("*Sn Sharma Hajri Book - Hisab*")
         sb.appendLine("Period: $monthDisplayLabel")
         sb.appendLine("----------------------------")
         if (summary.rows.isEmpty()) {
@@ -206,7 +215,7 @@ object WorkerBookCalculations {
         val summary = calculateWorkerPeriodSummary(data, worker, monthFilter)
         val entries = getWorkerDailyEntries(data, worker, monthFilter)
         val sb = StringBuilder()
-        sb.appendLine("*Gulab Worker Book - Worker Hisab*")
+        sb.appendLine("*Sn Sharma Hajri Book - Worker Hisab*")
         sb.appendLine("Worker: ${worker.name}")
         sb.appendLine("Rate: ₹${worker.rate}/hajri")
         if (worker.phone.isNotBlank()) {
