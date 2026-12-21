@@ -18,11 +18,19 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import { AnimatedThemeBackdrop } from './components/AnimatedThemeBackdrop';
 import { DailyHajriView } from './components/DailyHajriView';
 import { HisabView } from './components/HisabView';
 import { WorkersView } from './components/WorkersView';
 import { exportMonthlyPdf, exportWorkerPdf } from './lib/pdfExport';
-import { APP_THEMES, ThemeId, getThemeById, loadThemeId, saveThemeId } from './lib/themes';
+import {
+  ANIMATED_THEMES,
+  SOLID_THEMES,
+  ThemeId,
+  getThemeById,
+  loadThemeId,
+  saveThemeId,
+} from './lib/themes';
 import {
   MAX_WORKERS,
   MONTH_FILTER_ALL,
@@ -223,7 +231,7 @@ export default function App() {
 
   return (
     <div
-      className="min-h-screen pb-20 transition-colors duration-200"
+      className="relative min-h-screen pb-20 transition-colors duration-200"
       style={{
         backgroundColor: theme.appBg,
         color: theme.text,
@@ -232,6 +240,9 @@ export default function App() {
         ['--app-soft-text' as string]: theme.softText,
       }}
     >
+      {/* Optional Live Animated Background Canvas (header & bottom bar stay solid) */}
+      {theme.animation !== 'none' && <AnimatedThemeBackdrop animation={theme.animation} />}
+
       {/* Sticky Header with 3-Line Menu (☰) */}
       <header
         className="sticky top-0 z-40 text-white shadow-md transition-colors duration-200"
@@ -280,7 +291,7 @@ export default function App() {
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto max-w-[600px] p-3">
+      <main className="relative z-10 mx-auto max-w-[600px] p-3">
         {activeTab === 'daily' && (
           <DailyHajriView
             data={data}
@@ -400,14 +411,66 @@ export default function App() {
             </div>
 
             <div className="flex-1 space-y-4 overflow-y-auto p-4">
-              {/* Theme Picker Section */}
+              {/* Live Animated Theme Picker Section */}
               <div>
                 <div className="mb-2.5 flex items-center gap-2 text-xs font-bold uppercase tracking-wide" style={{ color: theme.muted }}>
                   <Palette className="h-4 w-4" />
-                  <span>App Theme Chunein</span>
+                  <span>Live Animated Themes (5)</span>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
-                  {APP_THEMES.map((t) => {
+                  {ANIMATED_THEMES.map((t) => {
+                    const selected = t.id === theme.id;
+                    return (
+                      <button
+                        key={t.id}
+                        type="button"
+                        onClick={() => setThemeId(t.id)}
+                        className="relative overflow-hidden rounded-xl border p-2.5 text-left transition active:scale-95"
+                        style={{
+                          borderColor: selected ? theme.primary : theme.border,
+                          borderWidth: selected ? '2px' : '1px',
+                          backgroundColor: theme.isDark ? '#1a294d' : '#f9fafb',
+                        }}
+                      >
+                        <div className="mb-2 flex h-7 overflow-hidden rounded-md border border-black/10">
+                          <div className="w-1/2" style={{ backgroundColor: t.swatchTop }} />
+                          <div
+                            className="flex w-1/2 items-center justify-center text-[9px] font-extrabold text-black/65"
+                            style={{ backgroundColor: t.swatchBottom }}
+                          >
+                            LIVE
+                          </div>
+                        </div>
+                        <div className="flex items-center justify-between gap-1">
+                          <div className="min-w-0">
+                            <div className="truncate text-[12px] font-bold">{t.name}</div>
+                            <div className="truncate text-[10px]" style={{ color: theme.muted }}>
+                              {t.subtitle}
+                            </div>
+                          </div>
+                          {selected && (
+                            <span
+                              className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-white"
+                              style={{ backgroundColor: t.swatchTop }}
+                            >
+                              <Check className="h-3 w-3" />
+                            </span>
+                          )}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Classic Solid Theme Picker Section */}
+              <div className="border-t pt-3" style={{ borderColor: theme.border }}>
+                <div className="mb-2.5 flex items-center gap-2 text-xs font-bold uppercase tracking-wide" style={{ color: theme.muted }}>
+                  <Palette className="h-4 w-4" />
+                  <span>Classic Solid Themes (6)</span>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  {SOLID_THEMES.map((t) => {
                     const selected = t.id === theme.id;
                     return (
                       <button
@@ -425,7 +488,7 @@ export default function App() {
                           <div className="w-1/2" style={{ backgroundColor: t.swatchTop }} />
                           <div className="w-1/2" style={{ backgroundColor: t.swatchBottom }} />
                         </div>
-                        <div className="flex items-center justify-between">
+                        <div className="flex items-center justify-between gap-1">
                           <div className="min-w-0">
                             <div className="truncate text-[12px] font-bold">{t.name}</div>
                             <div className="truncate text-[10px]" style={{ color: theme.muted }}>
@@ -535,7 +598,7 @@ export default function App() {
               <p className="font-bold">Native Android APK Ready</p>
               <p className="mt-1">
                 Poora Kotlin + Jetpack Compose project <code>/android/</code> mein aur build workflow{' '}
-                <code>.github/workflows/android.yml</code> mein synced hai (500 workers + 6 themes + Settings menu + App Share).
+                <code>.github/workflows/android.yml</code> mein synced hai (500 workers + 5 live animated themes + 6 solid themes + Settings menu + App Share).
               </p>
             </div>
 

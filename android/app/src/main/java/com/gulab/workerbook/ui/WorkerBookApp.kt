@@ -76,6 +76,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.gulab.workerbook.BuildConfig
 import com.gulab.workerbook.R
 import com.gulab.workerbook.data.MAX_WORKERS
+import com.gulab.workerbook.ui.components.AnimatedThemeBackdrop
 import com.gulab.workerbook.ui.screens.DailyHajriScreen
 import com.gulab.workerbook.ui.screens.HisabScreen
 import com.gulab.workerbook.ui.screens.WorkersScreen
@@ -83,6 +84,7 @@ import com.gulab.workerbook.ui.theme.AppThemeStyle
 import com.gulab.workerbook.ui.theme.GreenSoftBg
 import com.gulab.workerbook.ui.theme.GreenSoftBorder
 import com.gulab.workerbook.ui.theme.GreenSoftText
+import com.gulab.workerbook.ui.theme.ThemeAnimation
 import com.gulab.workerbook.util.ShareUtils
 import kotlinx.coroutines.launch
 
@@ -133,7 +135,7 @@ fun WorkerBookApp(
             },
             text = {
                 Text(
-                    text = "Version ${BuildConfig.VERSION_NAME}\nUp to $MAX_WORKERS Workers • 6 Color Themes\n100% Offline Native Android App — aapka saara hajri aur hisab data surakshit tarike se phone mein save rehta hai (bina ads, bina internet).",
+                    text = "Version ${BuildConfig.VERSION_NAME}\nUp to $MAX_WORKERS Workers • 5 Live Animated + 6 Classic Themes\n100% Offline Native Android App — aapka saara hajri aur hisab data surakshit tarike se phone mein save rehta hai (bina ads, bina internet).",
                     fontSize = 13.sp,
                     lineHeight = 19.sp
                 )
@@ -214,97 +216,46 @@ fun WorkerBookApp(
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
-                            text = "APP THEME CHUNEIN",
+                            text = "LIVE ANIMATED THEMES (5)",
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
 
-                    // 2x3 theme picker grid
-                    val themeRows = AppThemeStyle.values().toList().chunked(2)
-                    themeRows.forEach { pair ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            pair.forEach { style ->
-                                val selected = style == currentTheme
-                                Surface(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .clickable { onSelectTheme(style) },
-                                    shape = RoundedCornerShape(12.dp),
-                                    color = MaterialTheme.colorScheme.surfaceVariant,
-                                    border = BorderStroke(
-                                        width = if (selected) 2.dp else 1.dp,
-                                        color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
-                                    )
-                                ) {
-                                    Column(modifier = Modifier.padding(10.dp)) {
-                                        Row(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .height(26.dp)
-                                                .clip(RoundedCornerShape(6.dp))
-                                        ) {
-                                            Box(
-                                                modifier = Modifier
-                                                    .weight(1f)
-                                                    .fillMaxHeight()
-                                                    .background(style.headerColor)
-                                            )
-                                            Box(
-                                                modifier = Modifier
-                                                    .weight(1f)
-                                                    .fillMaxHeight()
-                                                    .background(style.swatchBottom)
-                                            )
-                                        }
-                                        Spacer(Modifier.height(6.dp))
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Column(modifier = Modifier.weight(1f)) {
-                                                Text(
-                                                    text = style.displayName,
-                                                    fontSize = 11.sp,
-                                                    fontWeight = FontWeight.Bold,
-                                                    maxLines = 1,
-                                                    overflow = TextOverflow.Ellipsis,
-                                                    color = MaterialTheme.colorScheme.onSurface
-                                                )
-                                                Text(
-                                                    text = style.subtitle,
-                                                    fontSize = 9.sp,
-                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                                )
-                                            }
-                                            if (selected) {
-                                                Box(
-                                                    modifier = Modifier
-                                                        .size(18.dp)
-                                                        .clip(CircleShape)
-                                                        .background(style.headerColor),
-                                                    contentAlignment = Alignment.Center
-                                                ) {
-                                                    Icon(
-                                                        Icons.Rounded.Check,
-                                                        contentDescription = null,
-                                                        tint = Color.White,
-                                                        modifier = Modifier.size(12.dp)
-                                                    )
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
+                    ThemePickerGrid(
+                        themes = AppThemeStyle.animatedThemes,
+                        currentTheme = currentTheme,
+                        isAnimatedSection = true,
+                        onSelectTheme = onSelectTheme
+                    )
+
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(
+                            Icons.Rounded.Palette,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Text(
+                            text = "CLASSIC SOLID THEMES (6)",
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
+
+                    ThemePickerGrid(
+                        themes = AppThemeStyle.solidThemes,
+                        currentTheme = currentTheme,
+                        isAnimatedSection = false,
+                        onSelectTheme = onSelectTheme
+                    )
 
                     HorizontalDivider(color = MaterialTheme.colorScheme.outline)
 
@@ -485,55 +436,171 @@ fun WorkerBookApp(
                 }
             }
         ) { innerPadding ->
-            if (state.isLoading) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(innerPadding),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+            ) {
+                // Live animated background ONLY behind content (header & bottom bar stay solid)
+                if (currentTheme.animation != ThemeAnimation.NONE) {
+                    AnimatedThemeBackdrop(
+                        animation = currentTheme.animation,
+                        modifier = Modifier.fillMaxSize()
+                    )
                 }
-            } else {
-                when (state.activeTab) {
-                    AppTab.DAILY -> DailyHajriScreen(
-                        data = state.data,
-                        selectedDate = state.selectedDate,
-                        onShiftDate = vm::shiftDate,
-                        onSetDate = vm::setDate,
-                        onStepHajri = vm::stepHajri,
-                        onSetHajri = vm::setHajri,
-                        onSetAdvance = vm::setAdvance,
-                        onSetNote = vm::setNote,
-                        onAddWorkerClick = { vm.selectTab(AppTab.WORKERS) },
-                        modifier = Modifier.padding(innerPadding)
-                    )
 
-                    AppTab.WORKERS -> WorkersScreen(
-                        workers = state.data.workers,
-                        remainingSlots = state.remainingSlots,
-                        editingWorker = state.editingWorker,
-                        onSaveWorker = vm::saveWorker,
-                        onEditWorker = vm::startEditingWorker,
-                        onCancelEdit = vm::cancelEditingWorker,
-                        onDeleteWorker = vm::deleteWorker,
-                        modifier = Modifier.padding(innerPadding)
-                    )
+                if (state.isLoading) {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                    }
+                } else {
+                    when (state.activeTab) {
+                        AppTab.DAILY -> DailyHajriScreen(
+                            data = state.data,
+                            selectedDate = state.selectedDate,
+                            onShiftDate = vm::shiftDate,
+                            onSetDate = vm::setDate,
+                            onStepHajri = vm::stepHajri,
+                            onSetHajri = vm::setHajri,
+                            onSetAdvance = vm::setAdvance,
+                            onSetNote = vm::setNote,
+                            onAddWorkerClick = { vm.selectTab(AppTab.WORKERS) }
+                        )
 
-                    AppTab.HISAB -> HisabScreen(
-                        data = state.data,
-                        selectedMonth = state.selectedMonth,
-                        availableMonths = state.availableMonths,
-                        isGeneratingPdf = state.isGeneratingPdf,
-                        onSelectMonth = vm::setMonthFilter,
-                        onDownloadMonthlyPdf = { vm.exportMonthlyPdf(shareInsteadOfDownload = false) },
-                        onShareMonthlyPdf = { vm.exportMonthlyPdf(shareInsteadOfDownload = true) },
-                        onShareMonthlyWhatsApp = vm::shareMonthlyWhatsAppText,
-                        onDownloadWorkerPdf = { worker -> vm.exportWorkerPdf(worker, shareInsteadOfDownload = false) },
-                        onShareWorkerPdf = { worker -> vm.exportWorkerPdf(worker, shareInsteadOfDownload = true) },
-                        onShareWorkerWhatsApp = vm::shareWorkerWhatsAppText,
-                        modifier = Modifier.padding(innerPadding)
-                    )
+                        AppTab.WORKERS -> WorkersScreen(
+                            workers = state.data.workers,
+                            remainingSlots = state.remainingSlots,
+                            editingWorker = state.editingWorker,
+                            onSaveWorker = vm::saveWorker,
+                            onEditWorker = vm::startEditingWorker,
+                            onCancelEdit = vm::cancelEditingWorker,
+                            onDeleteWorker = vm::deleteWorker
+                        )
+
+                        AppTab.HISAB -> HisabScreen(
+                            data = state.data,
+                            selectedMonth = state.selectedMonth,
+                            availableMonths = state.availableMonths,
+                            isGeneratingPdf = state.isGeneratingPdf,
+                            onSelectMonth = vm::setMonthFilter,
+                            onDownloadMonthlyPdf = { vm.exportMonthlyPdf(shareInsteadOfDownload = false) },
+                            onShareMonthlyPdf = { vm.exportMonthlyPdf(shareInsteadOfDownload = true) },
+                            onShareMonthlyWhatsApp = vm::shareMonthlyWhatsAppText,
+                            onDownloadWorkerPdf = { worker -> vm.exportWorkerPdf(worker, shareInsteadOfDownload = false) },
+                            onShareWorkerPdf = { worker -> vm.exportWorkerPdf(worker, shareInsteadOfDownload = true) },
+                            onShareWorkerWhatsApp = vm::shareWorkerWhatsAppText
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ThemePickerGrid(
+    themes: List<AppThemeStyle>,
+    currentTheme: AppThemeStyle,
+    isAnimatedSection: Boolean,
+    onSelectTheme: (AppThemeStyle) -> Unit
+) {
+    val themeRows = themes.chunked(2)
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        themeRows.forEach { pair ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                pair.forEach { style ->
+                    val selected = style == currentTheme
+                    Surface(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable { onSelectTheme(style) },
+                        shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        border = BorderStroke(
+                            width = if (selected) 2.dp else 1.dp,
+                            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
+                        )
+                    ) {
+                        Column(modifier = Modifier.padding(10.dp)) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(26.dp)
+                                    .clip(RoundedCornerShape(6.dp))
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .fillMaxHeight()
+                                        .background(style.headerColor)
+                                )
+                                Box(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .fillMaxHeight()
+                                        .background(style.swatchBottom),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    if (isAnimatedSection) {
+                                        Text(
+                                            text = "LIVE",
+                                            fontSize = 8.sp,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = Color.Black.copy(alpha = 0.65f)
+                                        )
+                                    }
+                                }
+                            }
+                            Spacer(Modifier.height(6.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = style.displayName,
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Text(
+                                        text = style.subtitle,
+                                        fontSize = 9.sp,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                if (selected) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(18.dp)
+                                            .clip(CircleShape)
+                                            .background(style.headerColor),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            Icons.Rounded.Check,
+                                            contentDescription = null,
+                                            tint = Color.White,
+                                            modifier = Modifier.size(12.dp)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                if (pair.size == 1) {
+                    Spacer(modifier = Modifier.weight(1f))
                 }
             }
         }
