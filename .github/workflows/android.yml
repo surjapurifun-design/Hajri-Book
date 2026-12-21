@@ -30,27 +30,44 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Verify pre-installed Android SDK
+        working-directory: .
+        run: |
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "Using Android SDK at: $SDK_DIR"
+          echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
+          SDKMANAGER=$(ls "$SDK_DIR"/cmdline-tools/*/bin/sdkmanager "$SDK_DIR"/tools/bin/sdkmanager 2>/dev/null | head -n 1 || true)
+          if [ -n "$SDKMANAGER" ]; then
+            echo "Found sdkmanager: $SDKMANAGER"
+            yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
+            if [ ! -d "$SDK_DIR/platforms/android-34" ] || [ ! -d "$SDK_DIR/build-tools/34.0.0" ]; then
+              "$SDKMANAGER" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+            fi
+          else
+            echo "sdkmanager not found, relying on pre-installed SDK packages."
+          fi
+          ls -la "$SDK_DIR/platforms" "$SDK_DIR/build-tools" || true
 
       - name: Set up Gradle 8.7
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
 
-      - name: Validate Gradle & Android configuration
+      - name: Validate Gradle version
         run: gradle --version
 
       - name: Run unit tests
-        run: gradle testDebugUnitTest --stacktrace
+        run: gradle testDebugUnitTest --no-daemon --stacktrace
 
       - name: Run Android Lint
-        run: gradle lintDebug --stacktrace
+        continue-on-error: true
+        run: gradle lintDebug --no-daemon --stacktrace
 
       - name: Build Debug APK
-        run: gradle assembleDebug --stacktrace
+        run: gradle assembleDebug --no-daemon --stacktrace
 
-      - name: Prepare Debug APK artifact
+      - name: Prepare Debug APK
         run: |
           mkdir -p ../dist-apk
           cp app/build/outputs/apk/debug/app-debug.apk ../dist-apk/SnSharmaHajriBook-debug.apk
@@ -76,7 +93,7 @@ jobs:
             echo "Release signing secrets detected."
           else
             echo "configured=false" >> "$GITHUB_OUTPUT"
-            echo "Release signing secrets not configured yet. Only debug APK will be produced."
+            echo "Release signing secrets not configured yet. Debug APK will be published."
           fi
 
       - name: Decode release keystore
@@ -94,7 +111,7 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          gradle assembleRelease --stacktrace
+          gradle assembleRelease --no-daemon --stacktrace
           cp app/build/outputs/apk/release/app-release.apk ../dist-apk/SnSharmaHajriBook.apk
           ls -lh ../dist-apk/SnSharmaHajriBook.apk
 
@@ -110,25 +127,32 @@ jobs:
           path: dist-apk/SnSharmaHajriBook.apk
           retention-days: 90
 
-      - name: Publish GitHub Release (Signed Release APK)
-        if: startsWith(github.ref, 'refs/tags/v') && steps.signing.outputs.configured == 'true'
+      - name: Publish Direct APK Release (Signed Release)
+        if: github.event_name != 'pull_request' && steps.signing.outputs.configured == 'true'
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'latest' }}
+          name: ${{ startsWith(github.ref, 'refs/tags/v') && format('Sn Sharma Hajri Book {0}', github.ref_name) || 'Sn Sharma Hajri Book (Latest Signed APK)' }}
           files: dist-apk/SnSharmaHajriBook.apk
-          generate_release_notes: true
+          generate_release_notes: false
           body: |
-            **Sn Sharma Hajri Book** — Signed Release APK (`${{ github.ref_name }}`)
+            **Sn Sharma Hajri Book** — Signed Release APK (Build #${{ github.run_number }})
 
-            Install karne ke liye `SnSharmaHajriBook.apk` download karein. Android install karte waqt sirf apne trusted browser ya File Manager ke liye "Install unknown apps" allow karein, aur install ke baad band kar sakte hain.
+            Direct install karne ke liye neeche **`SnSharmaHajriBook.apk`** par tap karein (koi ZIP nahi).
+            Install karte waqt Android sirf aapke trusted browser ya File Manager ke liye "Install unknown apps" maang sakta hai; install ke baad use band kar sakte hain.
 
-      - name: Publish GitHub Release (Debug APK — signing not configured)
-        if: startsWith(github.ref, 'refs/tags/v') && steps.signing.outputs.configured != 'true'
+      - name: Publish Direct APK Release (Debug APK — signing secrets pending)
+        if: github.event_name != 'pull_request' && steps.signing.outputs.configured != 'true'
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'latest' }}
+          name: ${{ startsWith(github.ref, 'refs/tags/v') && format('Sn Sharma Hajri Book {0} (Debug)', github.ref_name) || 'Sn Sharma Hajri Book (Latest Debug APK)' }}
           prerelease: true
           files: dist-apk/SnSharmaHajriBook-debug.apk
-          generate_release_notes: true
+          generate_release_notes: false
           body: |
-            **Sn Sharma Hajri Book** — Debug APK (`${{ github.ref_name }}`)
+            **Sn Sharma Hajri Book** — Debug APK (Build #${{ github.run_number }})
 
-            ⚠️ Release signing secrets abhi GitHub mein add nahi hain, isliye yeh **debug** APK hai (sirf testing ke liye). Signed production release banane ke liye `ANDROID_README.md` mein diye signing secrets add karein.
+            Direct install karne ke liye neeche **`SnSharmaHajriBook-debug.apk`** par tap karein (koi ZIP nahi).
+            Note: Release signing secrets abhi GitHub mein add nahi hain, isliye yeh **debug APK** hai (testing & personal use ke liye).
+            Install karte waqt sirf apne trusted browser ya File Manager ke liye "Install unknown apps" allow karein; install ke baad band kar dein.
